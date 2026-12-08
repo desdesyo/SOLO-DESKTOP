@@ -83,6 +83,31 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
  .start-menu{bottom:42px;height:min(470px,calc(100dvh - 42px))}
 }
 
+
+/* Android-like desktop: fixed viewport, no text selection, touch drag. */
+.desktop{padding:6px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-columns:74px;gap:2px;align-content:stretch;justify-content:start;overflow:hidden!important;overscroll-behavior:none;touch-action:none}
+.shortcut,.desktop-folder,.folder-app{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.shortcut{width:68px;height:100%;min-height:0;justify-content:center;cursor:grab}
+.shortcut.dragging,.desktop-folder.dragging{opacity:.42;transform:scale(.94)}
+.shortcut.drop-target,.desktop-folder.drop-target{background:#ffffff48;border-color:#fff;outline:2px solid #ffffffaa}
+.desktop-folder{width:68px;height:100%;padding:4px 2px;border:1px solid transparent;border-radius:4px;background:transparent;color:#fff;text-shadow:0 1px 3px #001c3d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:grab}
+.folder-preview{width:38px;height:34px;padding:3px;border-radius:5px;background:#ffffff2b;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:2px}
+.folder-preview svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+.desktop-folder>span:last-child{font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+.drag-ghost{position:fixed;z-index:200;pointer-events:none;opacity:.9;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 12px #001a3a99)}
+.folder-overlay{position:fixed;z-index:60;inset:0;background:#00172dbb;display:flex;align-items:center;justify-content:center;padding:18px}
+.folder-window{width:min(420px,94vw);max-height:min(80dvh,420px);overflow:auto;background:#182f49f2;border:1px solid #ffffff55;border-radius:12px;padding:14px;box-shadow:0 12px 40px #00101f99;backdrop-filter:blur(16px)}
+.folder-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.folder-head strong{font-size:15px;font-weight:500;flex:1}
+.folder-head input{width:130px;min-width:0;background:#ffffff18;border:1px solid #ffffff55;border-radius:5px;color:#fff;padding:6px}
+.folder-head button,.folder-app button{border:0;background:#ffffff20;color:#fff;border-radius:5px;padding:6px 9px}
+.folder-apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.folder-app{position:relative;min-height:76px;border:1px solid #ffffff20;border-radius:7px;background:#ffffff0d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.folder-app .shortcut-icon{width:29px;height:29px}.folder-app .shortcut-icon svg{width:27px;height:27px}
+.folder-app>span:last-child{font-size:10px;text-align:center;overflow-wrap:anywhere}
+.folder-app .extract{position:absolute;right:2px;top:2px;font-size:9px;padding:3px 4px;background:#0006}
+@media(max-width:600px) and (orientation:landscape){.desktop{grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-columns:68px;padding:5px;gap:1px}.shortcut,.desktop-folder{width:64px}.shortcut-icon{width:29px;height:29px}.shortcut-icon svg{width:26px;height:26px}.shortcut span:last-child{font-size:9px}.desktop-folder>span:last-child{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -152,12 +177,26 @@ folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 
 };
 const svg=(p)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[p.icon]||paths.folder)+'</svg>';
 let projects=load();
+let desktopLayout=loadDesktopLayout();
 function load(){try{const v=JSON.parse(localStorage.getItem("solo-desktop-projects"));if(Array.isArray(v))return defaults.map(d=>({...d,...(v.find(x=>x.id===d.id)||{})}));}catch(e){}return defaults.map(x=>({...x}));}
+function loadDesktopLayout(){try{const v=JSON.parse(localStorage.getItem("solo-desktop-layout-v1"));if(v&&typeof v==="object")return {rows:Number(v.rows)||0,positions:v.positions||{},folders:Array.isArray(v.folders)?v.folders:[]};}catch(e){}return {rows:0,positions:{},folders:[]};}
+function saveDesktopLayout(){try{localStorage.setItem("solo-desktop-layout-v1",JSON.stringify(desktopLayout));}catch(e){}}
+function desktopRows(){const d=document.getElementById("desktop");return Math.max(1,getComputedStyle(d).gridTemplateRows.split(" ").length);}
+function cellStyle(el,cell,rows){el.style.gridColumn=String(Math.floor(cell/rows)+1);el.style.gridRow=String(cell%rows+1);}
+function normalizeLayout(){const rows=desktopRows();if(desktopLayout.rows&&desktopLayout.rows!==rows){const remap=n=>Math.floor(n/desktopLayout.rows)*rows+Math.min(n%desktopLayout.rows,rows-1);Object.keys(desktopLayout.positions).forEach(k=>desktopLayout.positions[k]=remap(Number(desktopLayout.positions[k])||0));desktopLayout.folders.forEach(f=>f.cell=remap(Number(f.cell)||0));}desktopLayout.rows=rows;let used=new Set();projects.forEach((p,i)=>{if(desktopLayout.folders.some(f=>f.items.includes(p.id)))return;let n=Number.isInteger(desktopLayout.positions[p.id])?desktopLayout.positions[p.id]:i;while(used.has(n))n++;desktopLayout.positions[p.id]=n;used.add(n);});desktopLayout.folders.forEach(f=>{let n=Number(f.cell)||0;while(used.has(n))n++;f.cell=n;used.add(n);});}
+function projectById(id){return projects.find(p=>p.id===id);}
+function folderById(id){return desktopLayout.folders.find(f=>f.id===id);}
+function createFolder(appA,appB,cell){const a=projectById(appA),b=projectById(appB);if(!a||!b||appA===appB)return;const folder={id:"folder-"+Date.now(),name:"Новая папка",items:[appA,appB],cell};desktopLayout.folders.push(folder);delete desktopLayout.positions[appA];delete desktopLayout.positions[appB];saveDesktopLayout();render();}
+function openFolder(folder){const old=document.getElementById("folderOverlay");if(old)old.remove();const overlay=document.createElement("div");overlay.className="folder-overlay";overlay.id="folderOverlay";const win=document.createElement("section");win.className="folder-window";const head=document.createElement("div");head.className="folder-head";const name=document.createElement("input");name.value=folder.name;name.setAttribute("aria-label","Название папки");name.addEventListener("change",()=>{folder.name=name.value.trim()||"Папка";saveDesktopLayout();render();});const count=document.createElement("strong");count.textContent=folder.items.length+" приложения";const close=document.createElement("button");close.textContent="Готово";close.addEventListener("click",()=>overlay.remove());head.append(name,count,close);const grid=document.createElement("div");grid.className="folder-apps";folder.items.forEach(id=>{const p=projectById(id);if(!p)return;const item=document.createElement("div");item.className="folder-app";item.innerHTML='<span class="shortcut-icon" style="color:'+p.color+'">'+svg(p)+'</span><span></span>';item.querySelector("span:last-child").textContent=p.name;item.addEventListener("click",()=>launch(p));const extract=document.createElement("button");extract.className="extract";extract.textContent="↗";extract.title="Вынести на рабочий стол";extract.addEventListener("click",e=>{e.stopPropagation();folder.items=folder.items.filter(x=>x!==id);desktopLayout.positions[id]=nextFreeCell();if(!folder.items.length)desktopLayout.folders=desktopLayout.folders.filter(f=>f.id!==folder.id);saveDesktopLayout();overlay.remove();render();});item.appendChild(extract);grid.appendChild(item);});win.append(head,grid);overlay.appendChild(win);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);}
+function nextFreeCell(){const used=new Set(Object.values(desktopLayout.positions).map(Number));desktopLayout.folders.forEach(f=>used.add(Number(f.cell)));let n=0;while(used.has(n))n++;return n;}
 function launch(p){if(p.url)window.open(p.url,"_blank","noopener,noreferrer");else openSettings();}
 function buttonFor(p,cls){const b=document.createElement("button");b.className=cls;b.type="button";b.title=p.url?"Открыть "+p.name:"Настроить ссылку: "+p.name;b.innerHTML='<span class="'+(cls==="shortcut"?"shortcut-icon":"tileicon")+'" style="color:'+p.color+'">'+svg(p)+'</span>'+(cls==="shortcut"?'<span></span>':'<strong></strong>');b.querySelector(cls==="shortcut"?"span:last-child":"strong").textContent=p.name;b.addEventListener("click",()=>launch(p));return b;}
-function render(){const desk=document.getElementById("desktop"),tiles=document.getElementById("startTiles"),list=document.getElementById("appList"),pins=document.getElementById("pinned");desk.innerHTML="";tiles.innerHTML="";list.innerHTML="";pins.innerHTML="";
-projects.forEach((p,i)=>{desk.appendChild(buttonFor(p,"shortcut"));if(i<6)tiles.appendChild(buttonFor(p,"start-tile"));const row=document.createElement("button");row.className="app-row";row.innerHTML=svg(p)+'<span></span>';row.querySelector("span").textContent=p.name;row.addEventListener("click",()=>launch(p));list.appendChild(row);if(i<3){const pin=document.createElement("button");pin.className="pin";pin.title=p.name;pin.innerHTML=svg(p);pin.addEventListener("click",()=>launch(p));pins.appendChild(pin);}});
+function render(){const desk=document.getElementById("desktop"),tiles=document.getElementById("startTiles"),list=document.getElementById("appList"),pins=document.getElementById("pinned");desk.innerHTML="";tiles.innerHTML="";list.innerHTML="";pins.innerHTML="";normalizeLayout();const rows=desktopLayout.rows;
+projects.forEach((p,i)=>{if(desktopLayout.folders.some(f=>f.items.includes(p.id)))return;const b=buttonFor(p,"shortcut");b.dataset.appId=p.id;cellStyle(b,desktopLayout.positions[p.id],rows);desk.appendChild(b);if(i<6)tiles.appendChild(buttonFor(p,"start-tile"));const row=document.createElement("button");row.className="app-row";row.innerHTML=svg(p)+'<span></span>';row.querySelector("span").textContent=p.name;row.addEventListener("click",()=>launch(p));list.appendChild(row);if(i<3){const pin=document.createElement("button");pin.className="pin";pin.title=p.name;pin.innerHTML=svg(p);pin.addEventListener("click",()=>launch(p));pins.appendChild(pin);}});
+desktopLayout.folders.forEach(folder=>{const b=document.createElement("button");b.type="button";b.className="desktop-folder";b.dataset.folderId=folder.id;cellStyle(b,folder.cell,rows);const preview=document.createElement("span");preview.className="folder-preview";folder.items.slice(0,4).forEach(id=>{const p=projectById(id);if(p){const holder=document.createElement("span");holder.style.color=p.color;holder.innerHTML=svg(p);preview.appendChild(holder);}});const label=document.createElement("span");label.textContent=folder.name;b.append(preview,label);b.addEventListener("click",()=>openFolder(folder));desk.appendChild(b);});
+saveDesktopLayout();
 }
+
 function openSettings(){document.getElementById("startMenu").classList.remove("open");const fields=document.getElementById("fields");fields.innerHTML="";projects.forEach((p,i)=>{const w=document.createElement("div");w.className="field";const l=document.createElement("label");l.textContent=p.name;const input=document.createElement("input");input.type="url";input.placeholder="https://…";input.value=p.url;input.dataset.index=i;const hint=document.createElement("small");hint.textContent="Актуальная опубликованная ссылка приложения.";w.append(l,input,hint);fields.appendChild(w)});document.getElementById("settingsPanel").classList.add("open");}
 function closeSettings(){document.getElementById("settingsPanel").classList.remove("open");}
 const menu=document.getElementById("startMenu");
@@ -171,6 +210,22 @@ document.getElementById("search").addEventListener("input",e=>{const q=e.target.
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu.classList.remove("open");closeSettings();}if(e.key==="Meta"||e.key==="OS"){menu.classList.toggle("open");}});
 function tick(){const d=new Date();document.getElementById("clock").innerHTML=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString("ru-RU");}
 render();tick();setInterval(tick,15000);
+(function enableDesktopDrag(){
+ const desk=document.getElementById("desktop");let press=null,drag=null,suppressClickUntil=0;
+ function cellAt(x,y){const r=desk.getBoundingClientRect(),cs=getComputedStyle(desk),rows=desktopRows(),padL=parseFloat(cs.paddingLeft)||0,padT=parseFloat(cs.paddingTop)||0,gap=parseFloat(cs.gap)||0,cw=parseFloat(cs.gridAutoColumns)||68,rh=(desk.clientHeight-padT-(parseFloat(cs.paddingBottom)||0)-gap*(rows-1))/rows;const col=Math.max(0,Math.floor((x-r.left-padL)/(cw+gap))),row=Math.max(0,Math.min(rows-1,Math.floor((y-r.top-padT)/(rh+gap))));return col*rows+row;}
+ function clearTargets(){desk.querySelectorAll(".drop-target").forEach(e=>e.classList.remove("drop-target"));}
+ desk.addEventListener("pointerdown",e=>{const el=e.target.closest(".shortcut,.desktop-folder");if(!el||e.button!==0)return;press={el,x:e.clientX,y:e.clientY,id:el.dataset.appId||el.dataset.folderId,type:el.dataset.appId?"app":"folder",timer:setTimeout(()=>{if(!press)return;drag={...press};el.classList.add("dragging");suppressClickUntil=Date.now()+1200;if(navigator.vibrate)navigator.vibrate(18);},330)};});
+ document.addEventListener("pointermove",e=>{if(!press)return;if(!drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>10){clearTimeout(press.timer);press=null;return;}if(!drag)return;const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest(".shortcut,.desktop-folder");clearTargets();if(hit&&hit!==drag.el)hit.classList.add("drop-target");});
+ document.addEventListener("pointerup",e=>{if(!press)return;clearTimeout(press.timer);if(!drag){press=null;return;}const target=document.elementFromPoint(e.clientX,e.clientY)?.closest(".shortcut,.desktop-folder");const source=drag;source.el.classList.remove("dragging");clearTargets();const destCell=cellAt(e.clientX,e.clientY);
+ if(target&&target!==source.el){if(source.type==="app"&&target.dataset.appId){createFolder(source.id,target.dataset.appId,desktopLayout.positions[target.dataset.appId]);}else if(source.type==="app"&&target.dataset.folderId){const f=folderById(target.dataset.folderId);if(f&&!f.items.includes(source.id)){f.items.push(source.id);delete desktopLayout.positions[source.id];saveDesktopLayout();render();}}else if(source.type==="folder"&&target.dataset.appId){const f=folderById(source.id);const other=target.dataset.appId;if(f&&!f.items.includes(other)){f.items.push(other);delete desktopLayout.positions[other];saveDesktopLayout();render();}}else if(source.type==="folder"&&target.dataset.folderId&&source.id!==target.dataset.folderId){const a=folderById(source.id),b=folderById(target.dataset.folderId);if(a&&b){a.items.forEach(id=>{if(!b.items.includes(id))b.items.push(id);});desktopLayout.folders=desktopLayout.folders.filter(f=>f.id!==a.id);saveDesktopLayout();render();}}}
+ else {if(source.type==="app")desktopLayout.positions[source.id]=destCell;else{const f=folderById(source.id);if(f)f.cell=destCell;}saveDesktopLayout();render();}
+ press=null;drag=null;suppressClickUntil=Date.now()+500;
+ });
+ document.addEventListener("pointercancel",()=>{if(press)clearTimeout(press.timer);if(drag)drag.el.classList.remove("dragging");press=null;drag=null;clearTargets();});
+ desk.addEventListener("click",e=>{if(Date.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+ window.addEventListener("resize",()=>{const old=desktopLayout.rows;const now=desktopRows();if(old!==now)render();});
+})();
+
 
 async function enterFullscreen(){
  const status=document.getElementById("fullscreenStatus");
