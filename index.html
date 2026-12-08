@@ -68,7 +68,7 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 .orientation-lock h1{font-size:clamp(22px,5vw,32px);margin:14px 0 8px}
 .orientation-lock p{max-width:320px;font-size:14px;line-height:1.5;color:#d6edff;margin:0 0 12px}
 .orientation-lock span{font-size:12px;color:#b8dcf5}
-.rotate-symbol{font-size:54px;border:2px solid #ffffff99;border-radius:16px;width:86px;height:86px;display:grid;place-items:center}
+.orientation-enter{margin-top:22px;padding:12px 20px;border:1px solid #ffffff99;border-radius:4px;background:#ffffff20;color:#fff;font-size:14px;cursor:pointer}.orientation-enter:active{background:#ffffff35}\n.rotate-symbol{font-size:54px;border:2px solid #ffffff99;border-radius:16px;width:86px;height:86px;display:grid;place-items:center}
 #fullscreenBtn{font-size:25px;width:44px;flex-basis:44px}
 @media(orientation:portrait){.orientation-lock{display:flex}.desktop,.wallpaper,.context-hint,.start-menu,.taskbar,.settings-panel{visibility:hidden!important}}
 @media(max-width:600px) and (orientation:landscape){
@@ -84,7 +84,7 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 \n</style>
 </head>
 <body>
-<div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>\n<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span>Поверните телефон горизонтально</span></div>
+<div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>\n<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span>Поверните телефон горизонтально</span><button class="orientation-enter" id="orientationEnter">Открыть во весь экран</button></div>
 <main class="desktop" id="desktop" aria-label="Рабочий стол"></main>
 <div class="context-hint">SOLO DESKTOP · личное пространство</div>
 <section class="start-menu" id="startMenu" aria-label="Меню Пуск">
@@ -152,7 +152,7 @@ function updateOrientationGate(){
  const portrait=window.matchMedia("(orientation: portrait)").matches;
  document.getElementById("orientationLock").classList.toggle("show",portrait);
 }
-document.getElementById("fullscreenBtn").addEventListener("click",()=>{if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});
+document.getElementById("fullscreenBtn").addEventListener("click",()=>{if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});\ndocument.getElementById("orientationEnter").addEventListener("click",enterFullscreen);
 document.addEventListener("fullscreenchange",()=>{
  const b=document.getElementById("fullscreenBtn");
  b.textContent=document.fullscreenElement?"⤢":"⛶";
