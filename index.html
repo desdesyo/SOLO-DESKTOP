@@ -85,17 +85,25 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 
 
 
-/* HD neon-night automotive wallpaper */
-.wallpaper{background:
- linear-gradient(90deg,rgba(3,10,24,.34) 0%,rgba(3,10,24,.08) 48%,rgba(3,10,24,.08) 100%),
- linear-gradient(0deg,rgba(2,8,20,.38),transparent 34%,rgba(2,8,20,.08)),
- url("https://images.unsplash.com/photo-1772813457685-7ffe55ec191f?auto=format&fit=crop&fm=jpg&ixid=NHwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&ixlib=rb-4.1.0&q=88&w=3000") center 54%/cover no-repeat,#071321}
+/* Verified Unsplash wallpaper — force the photo layer above the old blue theme. */
+.wallpaper{
+ position:absolute!important;inset:0!important;z-index:0!important;display:block!important;
+ background-color:#071321!important;
+ background-image:
+  linear-gradient(90deg,rgba(2,8,20,.48) 0%,rgba(2,8,20,.10) 62%,rgba(2,8,20,.12) 100%),
+  linear-gradient(0deg,rgba(2,8,20,.42),transparent 40%),
+  url("https://images.unsplash.com/photo-1772813457685-7ffe55ec191f?auto=format&fit=crop&w=2560&q=85")!important;
+ background-position:center,center,center 56%!important;
+ background-size:cover,cover,cover!important;
+ background-repeat:no-repeat!important;
+}
 .window-glow{display:none!important}
-.desktop{background:linear-gradient(90deg,rgba(2,10,22,.20),transparent 52%);text-shadow:0 2px 5px #000,0 0 9px #000}
+.desktop{z-index:1!important;background:linear-gradient(90deg,rgba(2,10,22,.20),transparent 52%)!important;text-shadow:0 2px 5px #000,0 0 9px #000}
 .shortcut{text-shadow:0 2px 5px #000,0 0 9px #000}
 .shortcut-icon{filter:drop-shadow(0 2px 4px #000b)}
-.wallpaper-credit{position:absolute;right:9px;bottom:54px;z-index:2;color:#ffffff9c;font-size:9px;text-shadow:0 1px 4px #000;pointer-events:none}
-@media(max-width:600px) and (orientation:landscape){.wallpaper{background-position:center 55%;}.wallpaper-credit{bottom:47px}}
+.wallpaper-credit{position:absolute;right:9px;bottom:54px;z-index:2;color:#ffffffbb;font-size:9px;text-shadow:0 1px 4px #000;pointer-events:none}
+@media(max-width:600px) and (orientation:landscape){.wallpaper{background-position:center,center,center 56%!important}.wallpaper-credit{bottom:47px}}
+
 
 /* Android-like desktop: fixed viewport, no text selection, touch drag. */
 .desktop{padding:6px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-columns:74px;gap:2px;align-content:stretch;justify-content:start;overflow:hidden!important;overscroll-behavior:none;touch-action:none}
