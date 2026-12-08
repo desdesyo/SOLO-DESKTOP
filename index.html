@@ -68,7 +68,8 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 .orientation-lock h1{font-size:clamp(22px,5vw,32px);margin:14px 0 8px}
 .orientation-lock p{max-width:320px;font-size:14px;line-height:1.5;color:#d6edff;margin:0 0 12px}
 .orientation-lock span{font-size:12px;color:#b8dcf5}
-.orientation-enter{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:82px;height:76px;margin:0;padding:8px 5px;border:1px solid #ffffffaa;border-radius:16px;background:#ffffff24;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 5px 18px #00345b55;cursor:pointer;touch-action:manipulation}.orientation-enter:active{background:#ffffff42;transform:scale(.97)}.orientation-enter .enter-icon{font-size:29px;line-height:1}.orientation-enter small{font-size:10px;line-height:1.15;white-space:nowrap}\n.rotate-symbol{font-size:54px;border:2px solid #ffffff99;border-radius:16px;width:86px;height:86px;display:grid;place-items:center}
+.orientation-enter{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:82px;height:76px;margin:0;padding:8px 5px;border:1px solid #ffffffaa;border-radius:16px;background:#ffffff24;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 5px 18px #00345b55;cursor:pointer;touch-action:manipulation}.orientation-enter:active{background:#ffffff42;transform:scale(.97)}.orientation-enter .enter-icon{font-size:29px;line-height:1}.orientation-enter small{font-size:10px;line-height:1.15;white-space:nowrap}
+.rotate-symbol{font-size:54px;border:2px solid #ffffff99;border-radius:16px;width:86px;height:86px;display:grid;place-items:center}
 #fullscreenBtn{font-size:25px;width:44px;flex-basis:44px}
 @media(orientation:portrait){.orientation-lock{display:flex}.desktop,.wallpaper,.context-hint,.start-menu,.taskbar,.settings-panel{visibility:hidden!important}}
 @media(max-width:600px) and (orientation:landscape){
@@ -81,10 +82,12 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
  .searchbox{height:42px}.pin{width:36px}
  .start-menu{bottom:42px;height:min(470px,calc(100dvh - 42px))}
 }
-\n</style>
+
+</style>
 </head>
 <body>
-<div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>\n<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span>Поверните телефон горизонтально</span><button class="orientation-enter" id="orientationEnter" aria-label="Открыть во весь экран"><span class="enter-icon" aria-hidden="true">⛶</span><small>Во весь экран</small></button></div>
+<div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span>Поверните телефон горизонтально</span><button class="orientation-enter" id="orientationEnter" aria-label="Открыть во весь экран"><span class="enter-icon" aria-hidden="true">⛶</span><small>Во весь экран</small></button></div>
 <main class="desktop" id="desktop" aria-label="Рабочий стол"></main>
 <div class="context-hint">SOLO DESKTOP · личное пространство</div>
 <section class="start-menu" id="startMenu" aria-label="Меню Пуск">
@@ -135,7 +138,8 @@ document.getElementById("saveSettings").addEventListener("click",()=>{document.q
 document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".app-row").forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?"flex":"none");if(q)menu.classList.add("open");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu.classList.remove("open");closeSettings();}if(e.key==="Meta"||e.key==="OS"){menu.classList.toggle("open");}});
 function tick(){const d=new Date();document.getElementById("clock").innerHTML=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString("ru-RU");}
-render();tick();setInterval(tick,15000);\n
+render();tick();setInterval(tick,15000);
+
 async function enterFullscreen(){
  try{
   if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}
@@ -152,7 +156,8 @@ function updateOrientationGate(){
  const portrait=window.matchMedia("(orientation: portrait)").matches;
  document.getElementById("orientationLock").classList.toggle("show",portrait);
 }
-document.getElementById("fullscreenBtn").addEventListener("click",()=>{if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});\ndocument.getElementById("orientationEnter").addEventListener("click",enterFullscreen);
+document.getElementById("fullscreenBtn").addEventListener("click",()=>{if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});
+document.getElementById("orientationEnter").addEventListener("click",enterFullscreen);
 document.addEventListener("fullscreenchange",()=>{
  const b=document.getElementById("fullscreenBtn");
  b.textContent=document.fullscreenElement?"⤢":"⛶";
