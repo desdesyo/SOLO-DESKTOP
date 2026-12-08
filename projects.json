@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "projects": [
+    {"id":"game","name":"SOLO:WG","repository":"desdesyo/CSS-Bot-Community","url":"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/","status":"ready"},
+    {"id":"modeler","name":"WorldForge Modeler","repository":"desdesyo/WorldForge-Modeler","url":"https://desdesyo.github.io/WorldForge-Modeler/","status":"ready"},
+    {"id":"synth","name":"SoundForge","repository":"desdesyo/SoundForge","url":"https://desdesyo.github.io/SoundForge/app/","status":"ready"},
+    {"id":"cartographer","name":"Картограф","repository":null,"url":null,"status":"needs-url"},
+    {"id":"solochat","name":"SOLO.Chat","repository":null,"url":null,"status":"needs-url"},
+    {"id":"soloai","name":"SOLO.AI","repository":"desdesyo/SOLO-AI","url":null,"status":"infrastructure"},
+    {"id":"modhaul","name":"Modhaul","repository":"desdesyo/modhaul","url":null,"status":"needs-review"}
+  ]
+}
