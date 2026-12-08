@@ -63,7 +63,7 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 @media(max-width:600px){.desktop{grid-template-rows:repeat(7,minmax(0,82px));grid-auto-columns:76px;padding:7px;gap:1px}.shortcut{width:72px;min-height:78px}.shortcut-icon{width:36px;height:36px}.shortcut-icon svg{width:33px;height:33px}.shortcut span:last-child{font-size:11px}.window-glow{width:75vw;height:75vw;right:4%;top:47%;opacity:.8}.searchbox{width:42px;padding:0;justify-content:center;background:transparent;color:#fff}.searchbox input{display:none}.searchbox svg{stroke:#fff}.pinned{padding-left:0}.pin{width:39px}.tray{padding:0 6px;gap:7px}.tray-icon{display:none}.clock{font-size:10px;min-width:65px}.start-menu{height:min(570px,calc(100dvh - 48px))}.start-content{padding:15px 12px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.start-tile{min-height:88px}.context-hint{display:none}}
 @media(max-width:370px){.pinned .pin:nth-child(n+3){display:none}.desktop{grid-template-columns:repeat(4,72px);grid-auto-flow:row;grid-template-rows:repeat(6,80px)}}
 
-.orientation-lock{position:fixed;z-index:100;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;background:linear-gradient(145deg,#07539a,#087fbe);color:#fff}
+#settingsOpen{display:none!important}.orientation-lock{position:fixed;z-index:100;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:28px;background:linear-gradient(145deg,#07539a,#087fbe);color:#fff}
 .orientation-lock.show{display:flex}
 .orientation-lock h1{font-size:clamp(22px,5vw,32px);margin:14px 0 8px}
 .orientation-lock p{max-width:320px;font-size:14px;line-height:1.5;color:#d6edff;margin:0 0 12px}
@@ -159,13 +159,10 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 </script>
 <script>
 const defaults=[
-{id:"game",name:"SOLO:WG",subtitle:"Тактическая игра",url:"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/",icon:"game",color:"#6aa6db"},
-{id:"modeler",name:"Модельер",subtitle:"WorldForge · 3D",url:"https://desdesyo.github.io/WorldForge-Modeler/",icon:"cube",color:"#69b99a"},
-{id:"synth",name:"Синт",subtitle:"SoundForge · звук",url:"https://desdesyo.github.io/SoundForge/app/",icon:"sound",color:"#b48cdb"},
-{id:"cartographer",name:"Картограф",subtitle:"Редактор игровых карт",url:"",icon:"map",color:"#d4aa68"},
-{id:"solochat",name:"SOLO.Chat",subtitle:"Личный AI-чат",url:"",icon:"chat",color:"#66b9d1"},
-{id:"soloai",name:"SOLO.AI",subtitle:"AI-инфраструктура",url:"",icon:"cpu",color:"#aab6c7"},
-{id:"modhaul",name:"Modhaul",subtitle:"Дополнительный проект",url:"",icon:"folder",color:"#c4a78d"}];
+{id:"game",name:"SOLO:WG",subtitle:"Тактическая игра",repository:"CSS-Bot-Community",url:"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/",icon:"game",color:"#6aa6db"},
+{id:"modeler",name:"Модельер",subtitle:"WorldForge · 3D",repository:"WorldForge-Modeler",url:"https://desdesyo.github.io/WorldForge-Modeler/",icon:"cube",color:"#69b99a"},
+{id:"synth",name:"Синт",subtitle:"SoundForge · звук",repository:"SoundForge",url:"https://desdesyo.github.io/SoundForge/app/",icon:"sound",color:"#b48cdb"}
+];
 const paths={
 game:'<path d="M6 11h12l3 8a2 2 0 0 1-3 2l-4-3h-4l-4 3a2 2 0 0 1-3-2l3-8Z"/><path d="M8 14v4m-2-2h4M16 15h.01M19 17h.01"/>',
 cube:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/>',
@@ -178,7 +175,7 @@ folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 
 const svg=(p)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[p.icon]||paths.folder)+'</svg>';
 let projects=load();
 let desktopLayout=loadDesktopLayout();
-function load(){try{const v=JSON.parse(localStorage.getItem("solo-desktop-projects"));if(Array.isArray(v))return defaults.map(d=>({...d,...(v.find(x=>x.id===d.id)||{})}));}catch(e){}return defaults.map(x=>({...x}));}
+function load(){return defaults.map(x=>({...x}));}
 function loadDesktopLayout(){try{const v=JSON.parse(localStorage.getItem("solo-desktop-layout-v1"));if(v&&typeof v==="object")return {rows:Number(v.rows)||0,positions:v.positions||{},folders:Array.isArray(v.folders)?v.folders:[]};}catch(e){}return {rows:0,positions:{},folders:[]};}
 function saveDesktopLayout(){try{localStorage.setItem("solo-desktop-layout-v1",JSON.stringify(desktopLayout));}catch(e){}}
 function desktopRows(){const d=document.getElementById("desktop");return Math.max(1,getComputedStyle(d).gridTemplateRows.split(" ").length);}
@@ -189,7 +186,34 @@ function folderById(id){return desktopLayout.folders.find(f=>f.id===id);}
 function createFolder(appA,appB,cell){const a=projectById(appA),b=projectById(appB);if(!a||!b||appA===appB)return;const folder={id:"folder-"+Date.now(),name:"Новая папка",items:[appA,appB],cell};desktopLayout.folders.push(folder);delete desktopLayout.positions[appA];delete desktopLayout.positions[appB];saveDesktopLayout();render();}
 function openFolder(folder){const old=document.getElementById("folderOverlay");if(old)old.remove();const overlay=document.createElement("div");overlay.className="folder-overlay";overlay.id="folderOverlay";const win=document.createElement("section");win.className="folder-window";const head=document.createElement("div");head.className="folder-head";const name=document.createElement("input");name.value=folder.name;name.setAttribute("aria-label","Название папки");name.addEventListener("change",()=>{folder.name=name.value.trim()||"Папка";saveDesktopLayout();render();});const count=document.createElement("strong");count.textContent=folder.items.length+" приложения";const close=document.createElement("button");close.textContent="Готово";close.addEventListener("click",()=>overlay.remove());head.append(name,count,close);const grid=document.createElement("div");grid.className="folder-apps";folder.items.forEach(id=>{const p=projectById(id);if(!p)return;const item=document.createElement("div");item.className="folder-app";item.innerHTML='<span class="shortcut-icon" style="color:'+p.color+'">'+svg(p)+'</span><span></span>';item.querySelector("span:last-child").textContent=p.name;item.addEventListener("click",()=>launch(p));const extract=document.createElement("button");extract.className="extract";extract.textContent="↗";extract.title="Вынести на рабочий стол";extract.addEventListener("click",e=>{e.stopPropagation();folder.items=folder.items.filter(x=>x!==id);desktopLayout.positions[id]=nextFreeCell();if(!folder.items.length)desktopLayout.folders=desktopLayout.folders.filter(f=>f.id!==folder.id);saveDesktopLayout();overlay.remove();render();});item.appendChild(extract);grid.appendChild(item);});win.append(head,grid);overlay.appendChild(win);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.appendChild(overlay);}
 function nextFreeCell(){const used=new Set(Object.values(desktopLayout.positions).map(Number));desktopLayout.folders.forEach(f=>used.add(Number(f.cell)));let n=0;while(used.has(n))n++;return n;}
-function launch(p){if(p.url)window.open(p.url,"_blank","noopener,noreferrer");else openSettings();}
+function launch(p){if(p.url){window.open(p.url,"_blank","noopener,noreferrer");return;}showNotice("«"+p.name+"» ещё не опубликован в GitHub Pages.");}
+function showNotice(message){let n=document.getElementById("desktopNotice");if(!n){n=document.createElement("div");n.id="desktopNotice";n.style.cssText="position:fixed;z-index:90;left:50%;bottom:62px;transform:translateX(-50%);padding:10px 15px;border:1px solid #ffffff55;border-radius:8px;background:#142b42ee;color:#fff;font-size:12px;box-shadow:0 4px 18px #001a3a88;pointer-events:none;text-align:center;max-width:90vw";document.body.appendChild(n);}n.textContent=message;n.style.display="block";clearTimeout(window.__desktopNoticeTimer);window.__desktopNoticeTimer=setTimeout(()=>{n.style.display="none";},2400);}
+const appMeta={
+"CSS-Bot-Community":{name:"SOLO:WG",id:"game",path:"/engine/v2/",icon:"game",color:"#6aa6db"},
+"WorldForge-Modeler":{name:"Модельер",id:"modeler",path:"/",icon:"cube",color:"#69b99a"},
+"SoundForge":{name:"Синт",id:"synth",path:"/app/",icon:"sound",color:"#b48cdb"}
+};
+async function discoverPublishedApps(){
+ try{
+  const response=await fetch("https://api.github.com/users/desdesyo/repos?per_page=100&sort=updated",{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok)throw new Error("GitHub repository list: "+response.status);
+  const repos=await response.json();const discovered=[];
+  for(const repo of repos){
+   if(!repo.has_pages||repo.archived)continue;
+   const meta=appMeta[repo.name]||{};
+   let pageUrl=repo.homepage||"";
+   try{const page=await fetch("https://api.github.com/repos/desdesyo/"+encodeURIComponent(repo.name)+"/pages",{headers:{Accept:"application/vnd.github+json"}});if(page.ok){const data=await page.json();if(data.html_url)pageUrl=data.html_url;}}catch(e){}
+   if(!pageUrl)pageUrl="https://desdesyo.github.io/"+encodeURIComponent(repo.name)+"/";
+   if(meta.path)pageUrl=new URL(meta.path,pageUrl.endsWith("/")?pageUrl:pageUrl+"/").href;
+   const id=meta.id||("repo-"+repo.name.toLowerCase().replace(/[^a-z0-9-]/g,"-"));
+   discovered.push({id,name:meta.name||repo.name,subtitle:repo.description||"Опубликованное приложение",repository:repo.name,url:pageUrl,icon:meta.icon||"folder",color:meta.color||"#c4a78d"});
+  }
+  const byId=new Map(discovered.map(p=>[p.id,p]));
+  projects=defaults.map(d=>({...d,...(byId.get(d.id)||{})})).concat(discovered.filter(p=>!defaults.some(d=>d.id===p.id)));
+  render();
+  showNotice("Список опубликованных приложений обновлён.");
+ }catch(error){console.warn("[SOLO DESKTOP] Не удалось обновить список GitHub Pages:",error);}
+}
 function buttonFor(p,cls){const b=document.createElement("button");b.className=cls;b.type="button";b.title=p.url?"Открыть "+p.name:"Настроить ссылку: "+p.name;b.innerHTML='<span class="'+(cls==="shortcut"?"shortcut-icon":"tileicon")+'" style="color:'+p.color+'">'+svg(p)+'</span>'+(cls==="shortcut"?'<span></span>':'<strong></strong>');b.querySelector(cls==="shortcut"?"span:last-child":"strong").textContent=p.name;b.addEventListener("click",()=>launch(p));return b;}
 function render(){const desk=document.getElementById("desktop"),tiles=document.getElementById("startTiles"),list=document.getElementById("appList"),pins=document.getElementById("pinned");desk.innerHTML="";tiles.innerHTML="";list.innerHTML="";pins.innerHTML="";normalizeLayout();const rows=desktopLayout.rows;
 projects.forEach((p,i)=>{if(desktopLayout.folders.some(f=>f.items.includes(p.id)))return;const b=buttonFor(p,"shortcut");b.dataset.appId=p.id;cellStyle(b,desktopLayout.positions[p.id],rows);desk.appendChild(b);if(i<6)tiles.appendChild(buttonFor(p,"start-tile"));const row=document.createElement("button");row.className="app-row";row.innerHTML=svg(p)+'<span></span>';row.querySelector("span").textContent=p.name;row.addEventListener("click",()=>launch(p));list.appendChild(row);if(i<3){const pin=document.createElement("button");pin.className="pin";pin.title=p.name;pin.innerHTML=svg(p);pin.addEventListener("click",()=>launch(p));pins.appendChild(pin);}});
@@ -205,11 +229,11 @@ document.getElementById("menuToggle").addEventListener("click",()=>menu.classLis
 document.getElementById("settingsOpen").addEventListener("click",openSettings);
 document.getElementById("closeSettings").addEventListener("click",closeSettings);
 document.getElementById("cancelSettings").addEventListener("click",closeSettings);
-document.getElementById("saveSettings").addEventListener("click",()=>{document.querySelectorAll("#fields input").forEach(input=>{const value=input.value.trim();if(!value){projects[+input.dataset.index].url="";return;}try{const u=new URL(value);if(["https:","http:"].includes(u.protocol))projects[+input.dataset.index].url=u.href;}catch(e){}});try{localStorage.setItem("solo-desktop-projects",JSON.stringify(projects));}catch(e){}render();closeSettings();});
+document.getElementById("saveSettings").addEventListener("click",closeSettings);
 document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".app-row").forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?"flex":"none");if(q)menu.classList.add("open");});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu.classList.remove("open");closeSettings();}if(e.key==="Meta"||e.key==="OS"){menu.classList.toggle("open");}});
 function tick(){const d=new Date();document.getElementById("clock").innerHTML=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString("ru-RU");}
-render();tick();setInterval(tick,15000);
+render();discoverPublishedApps();setInterval(discoverPublishedApps,300000);tick();setInterval(tick,15000);
 (function enableDesktopDrag(){
  const desk=document.getElementById("desktop");let press=null,drag=null,suppressClickUntil=0;
  function cellAt(x,y){const r=desk.getBoundingClientRect(),cs=getComputedStyle(desk),rows=desktopRows(),padL=parseFloat(cs.paddingLeft)||0,padT=parseFloat(cs.paddingTop)||0,gap=parseFloat(cs.gap)||0,cw=parseFloat(cs.gridAutoColumns)||68,rh=(desk.clientHeight-padT-(parseFloat(cs.paddingBottom)||0)-gap*(rows-1))/rows;const col=Math.max(0,Math.floor((x-r.left-padL)/(cw+gap))),row=Math.max(0,Math.min(rows-1,Math.floor((y-r.top-padT)/(rh+gap))));return col*rows+row;}
