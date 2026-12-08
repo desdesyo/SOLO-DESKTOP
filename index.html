@@ -101,39 +101,34 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 </nav>
 <div class="settings-panel" id="settingsPanel"><section class="settings-window"><header class="settings-head"><h2>Настройка ярлыков</h2><button class="close" id="closeSettings" aria-label="Закрыть">×</button></header><div class="settings-body" id="fields"></div><footer class="settings-foot"><button class="winbtn" id="cancelSettings">Отмена</button><button class="winbtn primary" id="saveSettings">Сохранить</button></footer></section></div>
 <script>
-/* Independent mobile fullscreen handler: works even if the desktop app script has an error. */
+/* Match the proven fullscreen flow used by SOLO:WG. */
 (function(){
  const button=document.getElementById("orientationEnter");
  const status=document.getElementById("fullscreenStatus");
  if(!button||!status)return;
- button.addEventListener("click",function(){
-  status.textContent="Нажатие получено. Запрашиваю полный экран…";
-  const root=document.documentElement;
-  const request=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
-  if(!request){
-   status.textContent="Этот браузер не предоставляет полноэкранный режим для страниц. Попробуйте открыть сайт в Chrome.";
+ button.addEventListener("click",()=>{
+  if(document.fullscreenElement){
+   if(screen.orientation?.lock)screen.orientation.lock("landscape").catch(error=>console.info("[SOLO DESKTOP] Landscape lock unavailable",error));
+   status.textContent="Полный экран уже включён. Если телефон не повернулся — поверните его вручную.";
    return;
   }
-  let result;
-  try{result=request.call(root);}catch(error){
-   status.textContent="Браузер запретил полный экран. Откройте меню браузера и выберите полноэкранный режим.";
-   return;
+  try{
+   const request=document.documentElement.requestFullscreen?.({navigationUI:"hide"});
+   if(!request){status.textContent="Полный экран не поддерживается этим браузером.";return;}
+   request.then(async()=>{
+    if(screen.orientation?.lock){try{await screen.orientation.lock("landscape");}catch(error){console.info("[SOLO DESKTOP] Landscape lock unavailable",error);}}
+    status.textContent="Полный экран включён. Если телефон не повернулся — поверните его вручную.";
+   }).catch(error=>{
+    console.warn("[SOLO DESKTOP] Fullscreen blocked",error);
+    status.textContent="Браузер не разрешил полный экран. Попробуй нажать ещё раз.";
+   });
+  }catch(error){
+   console.warn("[SOLO DESKTOP] Fullscreen failed",error);
+   status.textContent="Не удалось включить полный экран. Попробуй ещё раз.";
   }
-  Promise.resolve(result).then(function(){
-   status.textContent="Полный экран включён. Если экран не повернулся — поверните телефон горизонтально.";
-   if(screen.orientation&&screen.orientation.lock){
-    return screen.orientation.lock("landscape").then(function(){
-     status.textContent="Полный экран и альбомная ориентация включены.";
-    }).catch(function(){
-     status.textContent="Полный экран включён. Поверните телефон горизонтально вручную.";
-    });
-   }
-  }).catch(function(){
-   status.textContent="Браузер отклонил запрос полного экрана. Проверьте настройки браузера или откройте сайт в Chrome.";
-  });
  });
- document.addEventListener("fullscreenchange",function(){
-  if(document.fullscreenElement)status.textContent="Полный экран включён. Поверните телефон горизонтально, если нужно.";
+ document.addEventListener("fullscreenchange",()=>{
+  if(document.fullscreenElement)status.textContent="Полный экран включён.";
  });
 })();
 </script>
