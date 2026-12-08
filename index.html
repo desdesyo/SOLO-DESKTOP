@@ -2,51 +2,92 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101722"><meta name="description" content="SOLO Desktop — единый рабочий стол проектов.">
+<meta name="theme-color" content="#0878bd"><meta name="description" content="SOLO Desktop — рабочий стол проектов в стиле Windows 10.">
 <title>SOLO DESKTOP</title>
 <style>
-:root{color-scheme:dark;--bg:#101722;--panel:#192433;--panel2:#202e40;--line:#34465b;--muted:#9cacc0;--text:#f2f6fb;--accent:#8dbbff}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 20% 0%,#263b54 0,transparent 42%),linear-gradient(145deg,#101722,#121d2b 60%,#172436);color:var(--text)}
-body{min-height:100dvh;padding:clamp(14px,3vw,34px);display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1180px;width:100%;margin:0 auto 28px}
-.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border:1px solid #536a85;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#304b6a,#1b2b3d);font-weight:900;color:#b9d6ff;letter-spacing:-2px;font-size:19px}.brand h1{font-size:17px;letter-spacing:.13em;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:.13em}
-.actions{display:flex;gap:8px}.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:#1a293a;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.btn:hover{border-color:#7397c2;background:#263a51}.btn.primary{background:#31547d;border-color:#527eae}
-main{width:100%;max-width:1180px;margin:auto;flex:1}.welcome{margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.16em;color:#9eb8d8}.welcome h2{font-size:clamp(25px,5vw,39px);letter-spacing:-.04em;margin:8px 0}.welcome p{color:var(--muted);margin:0;font-size:14px}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}.sectionhead h3{font-size:13px;letter-spacing:.12em;margin:0;color:#c6d3e2}.sectionhead span{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:13px}
-.tile{position:relative;min-height:160px;padding:17px 15px;border:1px solid #314257;border-radius:18px;background:linear-gradient(155deg,#202f42dd,#172333ee);color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:flex-start;transition:transform .16s,border-color .16s,background .16s;overflow:hidden}
-.tile:hover{transform:translateY(-3px);border-color:#7397c2;background:linear-gradient(155deg,#2b4058,#1a293b)}
-.tile:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid #9cc8ff;outline-offset:3px}
-.tileicon{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;margin-bottom:15px;background:var(--tint);color:var(--tone)}
-.tileicon svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile strong{font-size:15px}.tile small{font-size:12px;color:var(--muted);margin-top:5px}.status{position:absolute;right:13px;top:14px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#9cacc0}.status.ready{color:#8ed8b2}.status.pending{color:#e8c17a}
-.tile.pending{opacity:.76;cursor:default}.tile.pending:hover{transform:none}
-.tile .launch{margin-top:auto;padding-top:13px;color:#a9c9f3;font-size:11px}
-.info{margin-top:27px;border:1px solid #2e4055;border-radius:16px;padding:16px 18px;background:#162333a8;color:var(--muted);font-size:12px;line-height:1.65}.info strong{color:#dce8f6}
-footer{max-width:1180px;width:100%;margin:30px auto 0;display:flex;justify-content:space-between;gap:10px;color:#778ba3;font-size:11px}
-dialog{border:1px solid #455b75;border-radius:18px;background:#172536;color:var(--text);width:min(560px,calc(100% - 24px));max-height:85dvh;padding:0;box-shadow:0 24px 90px #0009}
-dialog::backdrop{background:#050a12b9;backdrop-filter:blur(5px)}.modalhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0;font-size:16px}.modalbody{padding:18px 20px;overflow:auto;max-height:65dvh}.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:12px;color:#b9c9da}.field input{width:100%;background:#101a27;border:1px solid #3b5068;border-radius:9px;padding:11px;color:var(--text);font:inherit;font-size:13px}.field small{color:#91a3b8;font-size:11px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
-@media(max-width:540px){body{padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:148px;padding:14px}.tileicon{width:46px;height:46px;margin-bottom:12px}.brand p{font-size:9px}.actions .btn{padding:9px 10px}.welcome p{max-width:34ch}footer{font-size:10px}}
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#fff;background:#0878bd;font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button,input{font:inherit}
+body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#087bc4 32%,#075aa6 75%,#063f83 100%)}
+.wallpaper{position:absolute;inset:0;overflow:hidden;background:linear-gradient(112deg,transparent 45%,#ffffff08 45.2%,transparent 46%),radial-gradient(ellipse at 75% 50%,#36b8ee88,transparent 40%)}
+.window-glow{position:absolute;width:min(44vw,560px);height:min(44vw,560px);right:13%;top:50%;transform:translateY(-55%) perspective(900px) rotateY(-12deg) skewY(-2deg);filter:drop-shadow(0 0 42px #47c9ff66)}
+.window-glow i{position:absolute;background:linear-gradient(135deg,#d9f6ffdd,#5bc7ff88);box-shadow:0 0 35px #8fe4ff55;display:block}
+.window-glow i:nth-child(1){left:0;top:0;width:48%;height:47%;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}
+.window-glow i:nth-child(2){right:0;top:0;width:48%;height:47%;clip-path:polygon(0 0,100% 8%,100% 100%,0 100%)}
+.window-glow i:nth-child(3){left:0;bottom:0;width:48%;height:47%;clip-path:polygon(0 0,100% 0,100% 100%,0 92%)}
+.window-glow i:nth-child(4){right:0;bottom:0;width:48%;height:47%;clip-path:polygon(0 0,100% 0,100% 92%,0 100%)}
+.desktop{position:absolute;inset:0 0 48px;padding:12px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6, minmax(0,94px));grid-auto-columns:88px;gap:4px;align-content:start;justify-content:start}
+.shortcut{width:82px;min-height:88px;padding:5px 3px;border:1px solid transparent;border-radius:3px;background:transparent;color:#fff;text-shadow:0 1px 3px #001c3d;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;text-align:center}
+.shortcut:hover,.shortcut:focus-visible{background:#ffffff24;border-color:#ffffff30;outline:none}
+.shortcut:active{background:#ffffff35}
+.shortcut-icon{width:42px;height:42px;display:grid;place-items:center;filter:drop-shadow(0 2px 3px #00315d66)}
+.shortcut-icon svg{width:38px;height:38px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.shortcut span:last-child{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.taskbar{position:absolute;z-index:20;bottom:0;left:0;right:0;height:48px;background:#171717f2;display:flex;align-items:stretch;box-shadow:0 -1px 4px #00152b55;backdrop-filter:blur(16px)}
+.taskbutton{width:48px;flex:0 0 48px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.taskbutton:hover,.taskbutton.active{background:#ffffff20}
+.start-logo{width:20px;height:20px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;transform:perspective(40px) rotateY(-8deg)}
+.start-logo i{background:#fff}
+.searchbox{height:48px;width:min(310px,32vw);background:#fff;color:#222;display:flex;align-items:center;gap:9px;padding:0 12px}
+.searchbox svg{width:17px;height:17px;stroke:#555;fill:none;stroke-width:2}
+.searchbox input{border:0;outline:0;width:100%;min-width:0;color:#222;font-size:13px;background:transparent}
+.pinned{display:flex;align-items:stretch;gap:1px;padding-left:4px}
+.pin{width:46px;border:0;background:transparent;color:#fff;display:grid;place-items:center;position:relative;cursor:pointer}
+.pin:hover{background:#ffffff20}.pin svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pin:after{content:"";position:absolute;bottom:0;left:14px;right:14px;height:2px;background:#7bbaff;opacity:0}
+.pin.selected:after{opacity:1}
+.tray{margin-left:auto;display:flex;align-items:center;padding:0 10px;gap:12px}
+.tray-icon{font-size:13px;color:#fff;opacity:.92}
+.clock{font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;min-width:78px}
+.start-menu{position:absolute;z-index:30;bottom:48px;left:0;width:min(650px,100vw);height:min(590px,calc(100dvh - 60px));background:#202020f5;box-shadow:3px 0 18px #00152b66;display:none;backdrop-filter:blur(18px)}
+.start-menu.open{display:flex}
+.start-rail{width:48px;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;background:#191919}
+.rail-btn{width:48px;height:44px;background:transparent;border:0;color:#eee;cursor:pointer;font-size:19px}
+.rail-btn:hover{background:#ffffff22}
+.start-content{flex:1;min-width:0;padding:20px 20px 15px;overflow:auto}
+.start-heading{font-size:14px;margin:0 0 14px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.start-tile{min-height:105px;background:#176ca9;border:1px solid #ffffff0d;color:#fff;padding:11px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;cursor:pointer}
+.start-tile:nth-child(2n){background:#245c91}.start-tile:hover{outline:2px solid #ffffff80;outline-offset:-2px;filter:brightness(1.13)}
+.start-tile .tileicon{width:30px;height:30px}.start-tile svg{width:27px;height:27px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.start-tile strong{font-size:12px;font-weight:400}
+.app-list{margin-top:22px}.app-list h3{font-size:12px;font-weight:400;color:#bbb;margin:0 0 7px}
+.app-row{width:100%;height:39px;border:0;background:transparent;color:#fff;display:flex;align-items:center;gap:12px;text-align:left;padding:4px 8px;cursor:pointer}
+.app-row:hover{background:#ffffff20}.app-row svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.app-row span{font-size:13px}
+.settings-panel{position:absolute;z-index:50;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:12px}
+.settings-panel.open{display:flex}.settings-window{width:min(560px,100%);max-height:88dvh;background:#f2f2f2;color:#222;box-shadow:0 12px 50px #00152b88;display:flex;flex-direction:column}
+.settings-head{padding:15px 20px;background:#fff;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center}
+.settings-head h2{font-size:17px;font-weight:400;margin:0}.close{border:0;background:transparent;font-size:22px;cursor:pointer;color:#444}
+.settings-body{padding:17px 20px;overflow:auto}.field{display:grid;gap:5px;margin-bottom:13px}.field label{font-size:13px}.field input{width:100%;padding:9px;border:1px solid #aaa;background:#fff;color:#222;font-size:13px}.field small{font-size:11px;color:#666}
+.settings-foot{padding:12px 20px;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:flex-end;gap:8px}.winbtn{padding:7px 17px;border:1px solid #888;background:#eee;color:#222;cursor:pointer}.winbtn.primary{background:#0878bd;border-color:#0878bd;color:#fff}
+.context-hint{position:absolute;bottom:58px;right:14px;font-size:11px;color:#ffffffbb;text-shadow:0 1px 3px #003}
+@media(max-width:600px){.desktop{grid-template-rows:repeat(7,minmax(0,82px));grid-auto-columns:76px;padding:7px;gap:1px}.shortcut{width:72px;min-height:78px}.shortcut-icon{width:36px;height:36px}.shortcut-icon svg{width:33px;height:33px}.shortcut span:last-child{font-size:11px}.window-glow{width:75vw;height:75vw;right:4%;top:47%;opacity:.8}.searchbox{width:42px;padding:0;justify-content:center;background:transparent;color:#fff}.searchbox input{display:none}.searchbox svg{stroke:#fff}.pinned{padding-left:0}.pin{width:39px}.tray{padding:0 6px;gap:7px}.tray-icon{display:none}.clock{font-size:10px;min-width:65px}.start-menu{height:min(570px,calc(100dvh - 48px))}.start-content{padding:15px 12px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.start-tile{min-height:88px}.context-hint{display:none}}
+@media(max-width:370px){.pinned .pin:nth-child(n+3){display:none}.desktop{grid-template-columns:repeat(4,72px);grid-auto-flow:row;grid-template-rows:repeat(6,80px)}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="brandmark">S.</div><div><h1>SOLO DESKTOP</h1><p>PERSONAL PROJECT SPACE</p></div></div><div class="actions"><button class="btn" id="editBtn" type="button">Настроить</button></div></header>
-<main><section class="welcome"><div class="eyebrow">ТВОЯ РАБОЧАЯ СРЕДА</div><h2>Всё под рукой.</h2><p>Открывай приложения, возвращайся к разработке и управляй ярлыками в одном месте.</p></section>
-<div class="sectionhead"><h3>МОИ ПРОЕКТЫ</h3><span id="count">—</span></div><section class="grid" id="projects" aria-label="Мои проекты"></section>
-<section class="info"><strong>Один рабочий стол — независимые проекты.</strong><br>Ярлыки ведут на опубликованные приложения. Настройки ярлыков сохраняются в этом браузере. Для синхронизации между устройствами используй конфигурацию проекта в GitHub.</section></main>
-<footer><span>SOLO SYSTEM · DESKTOP</span><span id="clock">ЛИЧНОЕ ПРОСТРАНСТВО</span></footer>
-<dialog id="settings"><form method="dialog" id="settingsForm"><div class="modalhead"><h3>Настройка ярлыков</h3><button class="btn" value="cancel" aria-label="Закрыть">✕</button></div><div class="modalbody" id="fields"></div><div class="modalfoot"><button class="btn" value="cancel">Отмена</button><button class="btn primary" id="saveBtn" value="save">Сохранить</button></div></form></dialog>
+<div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<main class="desktop" id="desktop" aria-label="Рабочий стол"></main>
+<div class="context-hint">SOLO DESKTOP · личное пространство</div>
+<section class="start-menu" id="startMenu" aria-label="Меню Пуск">
+ <div class="start-rail"><button class="rail-btn" id="menuToggle" aria-label="Меню">☰</button><div style="flex:1"></div><button class="rail-btn" id="settingsOpen" aria-label="Настройки">⚙</button><button class="rail-btn" aria-label="Профиль">♙</button></div>
+ <div class="start-content"><h2 class="start-heading">Закреплённые приложения</h2><div class="tiles" id="startTiles"></div><div class="app-list"><h3>Все приложения</h3><div id="appList"></div></div></div>
+</section>
+<nav class="taskbar" aria-label="Панель задач">
+ <button class="taskbutton" id="startBtn" aria-label="Пуск"><span class="start-logo"><i></i><i></i><i></i><i></i></span></button>
+ <label class="searchbox" title="Поиск приложений"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="search" placeholder="Введите здесь текст для поиска" aria-label="Поиск"></label>
+ <div class="pinned" id="pinned"></div><div class="tray"><span class="tray-icon">⌃</span><span class="tray-icon">◖</span><div class="clock" id="clock"></div></div>
+</nav>
+<div class="settings-panel" id="settingsPanel"><section class="settings-window"><header class="settings-head"><h2>Настройка ярлыков</h2><button class="close" id="closeSettings" aria-label="Закрыть">×</button></header><div class="settings-body" id="fields"></div><footer class="settings-foot"><button class="winbtn" id="cancelSettings">Отмена</button><button class="winbtn primary" id="saveSettings">Сохранить</button></footer></section></div>
 <script>
 const defaults=[
-{id:"game",name:"SOLO:WG",subtitle:"Тактическая игра",url:"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/",status:"ready",icon:"game",tint:"#263e62",tone:"#91bdff"},
-{id:"modeler",name:"Модельер",subtitle:"WorldForge · 3D",url:"https://desdesyo.github.io/WorldForge-Modeler/",status:"ready",icon:"cube",tint:"#21483e",tone:"#83d8b2"},
-{id:"synth",name:"Синт",subtitle:"SoundForge · звук",url:"https://desdesyo.github.io/SoundForge/app/",status:"ready",icon:"sound",tint:"#48345d",tone:"#d0a6ff"},
-{id:"cartographer",name:"Картограф",subtitle:"Редактор игровых карт",url:"",status:"pending",icon:"map",tint:"#55432a",tone:"#f0c77c"},
-{id:"solochat",name:"SOLO.Chat",subtitle:"Личный AI-чат",url:"",status:"pending",icon:"chat",tint:"#25475a",tone:"#83d8f4"},
-{id:"soloai",name:"SOLO.AI",subtitle:"AI-инфраструктура",url:"",status:"pending",icon:"cpu",tint:"#3d4657",tone:"#bdc8da"},
-{id:"modhaul",name:"Modhaul",subtitle:"Дополнительный проект",url:"",status:"pending",icon:"folder",tint:"#493d34",tone:"#d8b99a"}
-];
-const art={
+{id:"game",name:"SOLO:WG",subtitle:"Тактическая игра",url:"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/",icon:"game",color:"#6aa6db"},
+{id:"modeler",name:"Модельер",subtitle:"WorldForge · 3D",url:"https://desdesyo.github.io/WorldForge-Modeler/",icon:"cube",color:"#69b99a"},
+{id:"synth",name:"Синт",subtitle:"SoundForge · звук",url:"https://desdesyo.github.io/SoundForge/app/",icon:"sound",color:"#b48cdb"},
+{id:"cartographer",name:"Картограф",subtitle:"Редактор игровых карт",url:"",icon:"map",color:"#d4aa68"},
+{id:"solochat",name:"SOLO.Chat",subtitle:"Личный AI-чат",url:"",icon:"chat",color:"#66b9d1"},
+{id:"soloai",name:"SOLO.AI",subtitle:"AI-инфраструктура",url:"",icon:"cpu",color:"#aab6c7"},
+{id:"modhaul",name:"Modhaul",subtitle:"Дополнительный проект",url:"",icon:"folder",color:"#c4a78d"}];
+const paths={
 game:'<path d="M6 11h12l3 8a2 2 0 0 1-3 2l-4-3h-4l-4 3a2 2 0 0 1-3-2l3-8Z"/><path d="M8 14v4m-2-2h4M16 15h.01M19 17h.01"/>',
 cube:'<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/>',
 sound:'<path d="M3 10v4m4-8v12m4-16v20m4-14v8m4-12v16m4-11v6"/>',
@@ -55,13 +96,26 @@ chat:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1
 cpu:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4"/>',
 folder:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>'
 };
+const svg=(p)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[p.icon]||paths.folder)+'</svg>';
 let projects=load();
-function load(){try{const saved=JSON.parse(localStorage.getItem("solo-desktop-projects"));if(Array.isArray(saved))return defaults.map(d=>({...d,...(saved.find(x=>x.id===d.id)||{})}));}catch(e){}return defaults.map(x=>({...x}));}
-function render(){const root=document.getElementById("projects");root.innerHTML="";projects.forEach(p=>{const el=document.createElement(p.url?"a":"div");el.className="tile"+(!p.url?" pending":"");if(p.url){el.href=p.url;el.target="_blank";el.rel="noopener noreferrer";}el.style.setProperty("--tint",p.tint);el.style.setProperty("--tone",p.tone);const state=p.url?'<span class="status ready">ГОТОВО</span>':'<span class="status pending">НЕТ ССЫЛКИ</span>';el.innerHTML=state+'<div class="tileicon"><svg viewBox="0 0 24 24" aria-hidden="true">'+(art[p.icon]||art.folder)+'</svg></div><strong></strong><small></small><span class="launch">'+(p.url?"Открыть приложение ↗":"Ссылка появится позже")+'</span>';el.querySelector("strong").textContent=p.name;el.querySelector("small").textContent=p.subtitle;root.appendChild(el)});document.getElementById("count").textContent=projects.filter(p=>p.url).length+" из "+projects.length+" приложений доступны";}
-function openSettings(){const box=document.getElementById("fields");box.innerHTML="";projects.forEach((p,i)=>{const wrap=document.createElement("div");wrap.className="field";const label=document.createElement("label");label.textContent=p.name;const input=document.createElement("input");input.type="url";input.placeholder="https://…";input.value=p.url;input.dataset.index=i;input.autocomplete="url";const hint=document.createElement("small");hint.textContent="Вставь актуальную опубликованную ссылку приложения.";wrap.append(label,input,hint);box.appendChild(wrap)});document.getElementById("settings").showModal();}
-document.getElementById("editBtn").addEventListener("click",openSettings);
-document.getElementById("saveBtn").addEventListener("click",()=>{document.querySelectorAll("#fields input").forEach(input=>{const value=input.value.trim();if(!value){projects[+input.dataset.index].url="";return}try{const u=new URL(value);if(u.protocol==="https:"||u.protocol==="http:")projects[+input.dataset.index].url=u.href;}catch(e){}});try{localStorage.setItem("solo-desktop-projects",JSON.stringify(projects));}catch(e){}render();});
-document.getElementById("clock").textContent=new Intl.DateTimeFormat("ru-RU",{dateStyle:"medium"}).format(new Date()).toUpperCase();
-render();
+function load(){try{const v=JSON.parse(localStorage.getItem("solo-desktop-projects"));if(Array.isArray(v))return defaults.map(d=>({...d,...(v.find(x=>x.id===d.id)||{})}));}catch(e){}return defaults.map(x=>({...x}));}
+function launch(p){if(p.url)window.open(p.url,"_blank","noopener,noreferrer");else openSettings();}
+function buttonFor(p,cls){const b=document.createElement("button");b.className=cls;b.type="button";b.title=p.url?"Открыть "+p.name:"Настроить ссылку: "+p.name;b.innerHTML='<span class="'+(cls==="shortcut"?"shortcut-icon":"tileicon")+'" style="color:'+p.color+'">'+svg(p)+'</span>'+(cls==="shortcut"?'<span></span>':'<strong></strong>');b.querySelector(cls==="shortcut"?"span:last-child":"strong").textContent=p.name;b.addEventListener("click",()=>launch(p));return b;}
+function render(){const desk=document.getElementById("desktop"),tiles=document.getElementById("startTiles"),list=document.getElementById("appList"),pins=document.getElementById("pinned");desk.innerHTML="";tiles.innerHTML="";list.innerHTML="";pins.innerHTML="";
+projects.forEach((p,i)=>{desk.appendChild(buttonFor(p,"shortcut"));if(i<6)tiles.appendChild(buttonFor(p,"start-tile"));const row=document.createElement("button");row.className="app-row";row.innerHTML=svg(p)+'<span></span>';row.querySelector("span").textContent=p.name;row.addEventListener("click",()=>launch(p));list.appendChild(row);if(i<3){const pin=document.createElement("button");pin.className="pin";pin.title=p.name;pin.innerHTML=svg(p);pin.addEventListener("click",()=>launch(p));pins.appendChild(pin);}});
+}
+function openSettings(){document.getElementById("startMenu").classList.remove("open");const fields=document.getElementById("fields");fields.innerHTML="";projects.forEach((p,i)=>{const w=document.createElement("div");w.className="field";const l=document.createElement("label");l.textContent=p.name;const input=document.createElement("input");input.type="url";input.placeholder="https://…";input.value=p.url;input.dataset.index=i;const hint=document.createElement("small");hint.textContent="Актуальная опубликованная ссылка приложения.";w.append(l,input,hint);fields.appendChild(w)});document.getElementById("settingsPanel").classList.add("open");}
+function closeSettings(){document.getElementById("settingsPanel").classList.remove("open");}
+const menu=document.getElementById("startMenu");
+document.getElementById("startBtn").addEventListener("click",()=>menu.classList.toggle("open"));
+document.getElementById("menuToggle").addEventListener("click",()=>menu.classList.toggle("open"));
+document.getElementById("settingsOpen").addEventListener("click",openSettings);
+document.getElementById("closeSettings").addEventListener("click",closeSettings);
+document.getElementById("cancelSettings").addEventListener("click",closeSettings);
+document.getElementById("saveSettings").addEventListener("click",()=>{document.querySelectorAll("#fields input").forEach(input=>{const value=input.value.trim();if(!value){projects[+input.dataset.index].url="";return;}try{const u=new URL(value);if(["https:","http:"].includes(u.protocol))projects[+input.dataset.index].url=u.href;}catch(e){}});try{localStorage.setItem("solo-desktop-projects",JSON.stringify(projects));}catch(e){}render();closeSettings();});
+document.getElementById("search").addEventListener("input",e=>{const q=e.target.value.toLowerCase();document.querySelectorAll(".app-row").forEach(row=>row.style.display=row.textContent.toLowerCase().includes(q)?"flex":"none");if(q)menu.classList.add("open");});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){menu.classList.remove("open");closeSettings();}if(e.key==="Meta"||e.key==="OS"){menu.classList.toggle("open");}});
+function tick(){const d=new Date();document.getElementById("clock").innerHTML=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})+"<br>"+d.toLocaleDateString("ru-RU");}
+render();tick();setInterval(tick,15000);
 </script>
 </body></html>
