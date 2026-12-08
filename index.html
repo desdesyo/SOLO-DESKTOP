@@ -101,6 +101,43 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 </nav>
 <div class="settings-panel" id="settingsPanel"><section class="settings-window"><header class="settings-head"><h2>Настройка ярлыков</h2><button class="close" id="closeSettings" aria-label="Закрыть">×</button></header><div class="settings-body" id="fields"></div><footer class="settings-foot"><button class="winbtn" id="cancelSettings">Отмена</button><button class="winbtn primary" id="saveSettings">Сохранить</button></footer></section></div>
 <script>
+/* Independent mobile fullscreen handler: works even if the desktop app script has an error. */
+(function(){
+ const button=document.getElementById("orientationEnter");
+ const status=document.getElementById("fullscreenStatus");
+ if(!button||!status)return;
+ button.addEventListener("click",function(){
+  status.textContent="Нажатие получено. Запрашиваю полный экран…";
+  const root=document.documentElement;
+  const request=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+  if(!request){
+   status.textContent="Этот браузер не предоставляет полноэкранный режим для страниц. Попробуйте открыть сайт в Chrome.";
+   return;
+  }
+  let result;
+  try{result=request.call(root);}catch(error){
+   status.textContent="Браузер запретил полный экран. Откройте меню браузера и выберите полноэкранный режим.";
+   return;
+  }
+  Promise.resolve(result).then(function(){
+   status.textContent="Полный экран включён. Если экран не повернулся — поверните телефон горизонтально.";
+   if(screen.orientation&&screen.orientation.lock){
+    return screen.orientation.lock("landscape").then(function(){
+     status.textContent="Полный экран и альбомная ориентация включены.";
+    }).catch(function(){
+     status.textContent="Полный экран включён. Поверните телефон горизонтально вручную.";
+    });
+   }
+  }).catch(function(){
+   status.textContent="Браузер отклонил запрос полного экрана. Проверьте настройки браузера или откройте сайт в Chrome.";
+  });
+ });
+ document.addEventListener("fullscreenchange",function(){
+  if(document.fullscreenElement)status.textContent="Полный экран включён. Поверните телефон горизонтально, если нужно.";
+ });
+})();
+</script>
+<script>
 const defaults=[
 {id:"game",name:"SOLO:WG",subtitle:"Тактическая игра",url:"https://desdesyo.github.io/CSS-Bot-Community/engine/v2/",icon:"game",color:"#6aa6db"},
 {id:"modeler",name:"Модельер",subtitle:"WorldForge · 3D",url:"https://desdesyo.github.io/WorldForge-Modeler/",icon:"cube",color:"#69b99a"},
@@ -170,7 +207,7 @@ function updateOrientationGate(){
  document.getElementById("orientationLock").classList.toggle("show",portrait);
 }
 document.getElementById("fullscreenBtn").addEventListener("click",()=>{if(document.fullscreenElement)leaveFullscreen();else enterFullscreen();});
-document.getElementById("orientationEnter").addEventListener("click",enterFullscreen);
+// Fullscreen lock-screen button is handled by the independent script above.
 document.addEventListener("fullscreenchange",()=>{
  const b=document.getElementById("fullscreenBtn");
  b.textContent=document.fullscreenElement?"⤢":"⛶";
