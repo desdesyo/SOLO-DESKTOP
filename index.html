@@ -87,7 +87,7 @@ body{position:relative;background:radial-gradient(ellipse at 75% 48%,#20a8e8 0,#
 </head>
 <body>
 <div class="wallpaper"><div class="window-glow" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span>Поверните телефон горизонтально</span><button class="orientation-enter" id="orientationEnter" aria-label="Открыть во весь экран"><span class="enter-icon" aria-hidden="true">⛶</span><small>Во весь экран</small></button></div>
+<div class="orientation-lock" id="orientationLock"><div class="rotate-symbol">↻</div><h1>Поверните устройство</h1><p>SOLO DESKTOP работает только в альбомной ориентации.</p><span id="fullscreenStatus">Поверните телефон горизонтально</span><button class="orientation-enter" id="orientationEnter" aria-label="Открыть во весь экран"><span class="enter-icon" aria-hidden="true">⛶</span><small>Во весь экран</small></button></div>
 <main class="desktop" id="desktop" aria-label="Рабочий стол"></main>
 <div class="context-hint">SOLO DESKTOP · личное пространство</div>
 <section class="start-menu" id="startMenu" aria-label="Меню Пуск">
@@ -141,10 +141,23 @@ function tick(){const d=new Date();document.getElementById("clock").innerHTML=d.
 render();tick();setInterval(tick,15000);
 
 async function enterFullscreen(){
+ const status=document.getElementById("fullscreenStatus");
  try{
-  if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}
+  if(!document.fullscreenElement){
+   const root=document.documentElement;
+   const request=root.requestFullscreen||root.webkitRequestFullscreen||root.webkitRequestFullScreen;
+   if(!request){
+    status.textContent="Браузер не поддерживает полноэкранный режим. Откройте страницу в Chrome.";
+    return;
+   }
+   const result=request.call(root);
+   if(result&&typeof result.then==="function")await result;
+  }
   if(screen.orientation&&screen.orientation.lock){try{await screen.orientation.lock("landscape");}catch(e){}}
- }catch(e){/* Fullscreen may be blocked until a direct user gesture or unsupported by browser. */}
+  status.textContent="Полноэкранный режим включён";
+ }catch(e){
+  status.textContent="Браузер заблокировал полный экран. Откройте меню браузера и выберите «На весь экран» или попробуйте Chrome.";
+ }
  updateOrientationGate();
 }
 async function leaveFullscreen(){
@@ -162,6 +175,7 @@ document.addEventListener("fullscreenchange",()=>{
  const b=document.getElementById("fullscreenBtn");
  b.textContent=document.fullscreenElement?"⤢":"⛶";
  b.title=document.fullscreenElement?"Выйти из полного экрана":"Во весь экран";
+ if(document.fullscreenElement)document.getElementById("fullscreenStatus").textContent="Полноэкранный режим включён";
  if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock){try{screen.orientation.unlock();}catch(e){}}
  updateOrientationGate();
 });
